@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
-// Fetch a GitHub issue's title/body/labels so pi can implement from it.
+// Fetch a GitHub issue's title/body/labels so eve can implement from it.
 // Uses the public REST API; set GITHUB_TOKEN for private repos / higher limits.
 const ISSUE_RE = /github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/;
 
@@ -16,7 +16,7 @@ export default defineTool({
     const [, owner, repo, number] = m;
     const headers: Record<string, string> = {
       accept: "application/vnd.github+json",
-      "user-agent": "slackbar-pi-agent",
+      "user-agent": "slackbar-eve-agent",
     };
     if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 

@@ -1,37 +1,37 @@
-// Parser for pi's `--mode json` NDJSON event stream.
+// Parser for the coding CLI's `--mode json` NDJSON event stream.
 //
-// Event vocabulary (pi's own — kept strictly inside this package):
+// Event vocabulary (the CLI's own — kept strictly inside this package):
 //   session header line, agent_start, turn_start, message_start/update/end,
 //   tool_execution_start/update/end, turn_end, agent_end.
 // The final answer is the concatenation of `type:"text"` blocks in the last
 // assistant message (message_end / agent_end). NDJSON is LF-delimited; we split
-// on "\n" only (never a generic line reader) per pi's framing rules.
+// on "\n" only (never a generic line reader) per the CLI's framing rules.
 
-interface PiTextBlock {
+interface CliTextBlock {
   type: "text";
   text: string;
 }
-interface PiAssistantMessage {
+interface CliAssistantMessage {
   role: "assistant";
   content: Array<{ type: string; text?: string; thinking?: string; name?: string }>;
   stopReason?: string;
   errorMessage?: string;
 }
 
-export interface PiToolEvent {
+export interface CliToolEvent {
   toolName: string;
   args?: unknown;
 }
 
-export interface PiParseResult {
+export interface CliParseResult {
   finalText: string;
   stopReason?: string;
   errored: boolean;
   errorMessage?: string;
-  toolEvents: PiToolEvent[];
+  toolEvents: CliToolEvent[];
 }
 
-function isAssistant(msg: unknown): msg is PiAssistantMessage {
+function isAssistant(msg: unknown): msg is CliAssistantMessage {
   return (
     typeof msg === "object" &&
     msg !== null &&
@@ -40,17 +40,17 @@ function isAssistant(msg: unknown): msg is PiAssistantMessage {
   );
 }
 
-function textOf(msg: PiAssistantMessage): string {
+function textOf(msg: CliAssistantMessage): string {
   return msg.content
-    .filter((b): b is PiTextBlock => b.type === "text" && typeof b.text === "string")
+    .filter((b): b is CliTextBlock => b.type === "text" && typeof b.text === "string")
     .map((b) => b.text)
     .join("")
     .trim();
 }
 
-export function parsePiNdjson(stdout: string): PiParseResult {
-  const toolEvents: PiToolEvent[] = [];
-  let lastAssistant: PiAssistantMessage | undefined;
+export function parseCliNdjson(stdout: string): CliParseResult {
+  const toolEvents: CliToolEvent[] = [];
+  let lastAssistant: CliAssistantMessage | undefined;
 
   for (const rawLine of stdout.split("\n")) {
     const line = rawLine.trim();
@@ -86,7 +86,7 @@ export function parsePiNdjson(stdout: string): PiParseResult {
         if (Array.isArray(msgs)) {
           for (let i = msgs.length - 1; i >= 0; i--) {
             if (isAssistant(msgs[i])) {
-              lastAssistant = msgs[i] as PiAssistantMessage;
+              lastAssistant = msgs[i] as CliAssistantMessage;
               break;
             }
           }
@@ -110,7 +110,7 @@ export function parsePiNdjson(stdout: string): PiParseResult {
 }
 
 /** Human-readable one-liners for the task timeline, derived from tool calls. */
-export function toolEventLogLines(events: PiToolEvent[]): string[] {
+export function toolEventLogLines(events: CliToolEvent[]): string[] {
   return events.map((e) => {
     const a = e.args as Record<string, unknown> | undefined;
     const target =

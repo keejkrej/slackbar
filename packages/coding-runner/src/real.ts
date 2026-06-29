@@ -1,14 +1,14 @@
-// Real execution: spawn the pi coding agent headlessly in the work copy and
-// parse its NDJSON. Hardened against the known footguns: stdin is 'ignore' (pi
-// blocks on non-TTY piped stdin), the prompt is an argv entry, and an
-// AbortController enforces a hard timeout with SIGTERM cleanup.
+// Real execution: shell out to an external coding CLI headlessly in the work copy
+// and parse its NDJSON. Hardened against the known footguns: stdin is 'ignore'
+// (CLIs that read a TTY block on non-TTY piped stdin), the prompt is an argv
+// entry, and an AbortController enforces a hard timeout with SIGTERM cleanup.
 import { spawn } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { piDir } from "@slackbar/shared";
-import { parsePiNdjson, toolEventLogLines } from "./parse";
+import { codingCliBin } from "@slackbar/shared";
+import { parseCliNdjson, toolEventLogLines } from "./parse";
 
-export interface RunPiCliOpts {
+export interface RunCodingCliOpts {
   workDir: string;
   prompt: string;
   attachments?: string[];
@@ -18,19 +18,21 @@ export interface RunPiCliOpts {
   timeoutMs?: number;
 }
 
-export interface RunPiCliResult {
+export interface RunCodingCliResult {
   text: string;
   logLines: string[];
   errored: boolean;
   errorMessage?: string;
 }
 
-export class PiUnavailableError extends Error {}
+export class CodingCliUnavailableError extends Error {}
 
-export async function runPiCli(opts: RunPiCliOpts): Promise<RunPiCliResult> {
-  const piScript = resolve(piDir(), "pi-test.sh");
-  if (!existsSync(piScript)) {
-    throw new PiUnavailableError(`pi runner not found at ${piScript} (set PI_DIR)`);
+export async function runCodingCli(opts: RunCodingCliOpts): Promise<RunCodingCliResult> {
+  const cliBin = codingCliBin();
+  if (!cliBin || !existsSync(cliBin)) {
+    throw new CodingCliUnavailableError(
+      `coding CLI not found${cliBin ? ` at ${cliBin}` : ""} (set CODING_CLI_BIN)`,
+    );
   }
 
   const args = ["--mode", "json", "-a", "--no-session"];
@@ -54,7 +56,7 @@ export async function runPiCli(opts: RunPiCliOpts): Promise<RunPiCliResult> {
   let stderr = "";
   try {
     await new Promise<void>((resolvePromise, reject) => {
-      const child = spawn(piScript, args, {
+      const child = spawn(cliBin, args, {
         cwd: opts.workDir,
         stdio: ["ignore", "pipe", "pipe"],
         env: process.env,
@@ -75,7 +77,7 @@ export async function runPiCli(opts: RunPiCliOpts): Promise<RunPiCliResult> {
         text: "",
         logLines: [],
         errored: true,
-        errorMessage: `pi timed out after ${(opts.timeoutMs ?? 180_000) / 1000}s`,
+        errorMessage: `coding CLI timed out after ${(opts.timeoutMs ?? 180_000) / 1000}s`,
       };
     }
     throw err;
@@ -83,12 +85,12 @@ export async function runPiCli(opts: RunPiCliOpts): Promise<RunPiCliResult> {
     clearTimeout(timeout);
   }
 
-  const parsed = parsePiNdjson(stdout);
+  const parsed = parseCliNdjson(stdout);
   return {
     text: parsed.finalText,
     logLines: toolEventLogLines(parsed.toolEvents),
     errored: parsed.errored,
     errorMessage:
-      parsed.errorMessage ?? (parsed.errored ? stderr.trim().slice(-400) || "pi reported an error" : undefined),
+      parsed.errorMessage ?? (parsed.errored ? stderr.trim().slice(-400) || "the coding CLI reported an error" : undefined),
   };
 }

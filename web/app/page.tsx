@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
         <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center text-[var(--muted-foreground)]">
           <p className="text-lg">No posts yet.</p>
           <p className="mt-1 text-sm">
-            Tag <span className="font-medium text-[var(--primary)]">@pi</span> above with a bug or task to get started.
+            Tag <span className="font-medium text-[var(--primary)]">@eve</span> above with a bug or task to get started.
           </p>
         </div>
       ) : (

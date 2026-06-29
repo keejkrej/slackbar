@@ -4,7 +4,7 @@ const base: NextConfig = {
   // better-sqlite3 is a native module — never bundle it.
   serverExternalPackages: ["better-sqlite3"],
   // Workspace packages ship TypeScript source; let Next transpile them.
-  transpilePackages: ["@slackbar/shared", "@slackbar/pi-connector"],
+  transpilePackages: ["@slackbar/shared", "@slackbar/coding-runner"],
 };
 
 function liveModeRequested(): boolean {

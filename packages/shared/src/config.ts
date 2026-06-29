@@ -60,9 +60,11 @@ export function workBaseDir(): string {
 export function repoPath(): string {
   return resolveFromRoot(process.env.SLACKBAR_REPO, "sandbox-repo");
 }
-export function piDir(): string {
-  // pi is cloned as a sibling of the slackbar repo by default.
-  return resolveFromRoot(process.env.PI_DIR, "../pi");
+export function codingCliBin(): string {
+  // Optional: an absolute path to an external coding CLI that eve can shell out
+  // to in LIVE mode (it must emit a line-delimited JSON event stream). Unset by default —
+  // when absent, runs fall back to the in-process simulated engine.
+  return process.env.CODING_CLI_BIN ?? "";
 }
 
 const PROVIDER_KEY_ENV = [
@@ -81,12 +83,12 @@ export function hasProviderKeys(): boolean {
 }
 
 export function forceStub(): boolean {
-  const v = (process.env.PI_CONNECTOR_STUB ?? "").toLowerCase();
+  const v = (process.env.CODING_RUNNER_STUB ?? "").toLowerCase();
   return v === "1" || v === "true" || v === "yes";
 }
 
-/** Should the pi-connector simulate rather than spawn the real CLI? */
-export function shouldStubPi(): boolean {
+/** Should the coding runner simulate rather than spawn an external CLI? */
+export function shouldSimulate(): boolean {
   return forceStub() || !hasProviderKeys();
 }
 

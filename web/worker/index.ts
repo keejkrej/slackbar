@@ -5,7 +5,7 @@
 // design — the Next SSE route is the consumer.
 import { basename } from "node:path";
 import { isFailureEvent, isTerminalEvent, resolveMode } from "@slackbar/shared";
-import type { AttachmentRef, EveRunInput, EveStreamEvent, RunPiTaskOutput, TaskContext } from "@slackbar/shared";
+import type { AttachmentRef, EveRunInput, EveStreamEvent, RunCodingTaskOutput, TaskContext } from "@slackbar/shared";
 import {
   addArtifact,
   addNotification,
@@ -74,7 +74,7 @@ async function consume(
 ): Promise<void> {
   let started = false;
   let finalMessage: string | undefined;
-  let lastOutput: RunPiTaskOutput | undefined;
+  let lastOutput: RunCodingTaskOutput | undefined;
   let failed = false;
   let failMsg = "";
 
@@ -85,13 +85,13 @@ async function consume(
 
       if (ev.type === "action.result") {
         const result = (ev.data as { result?: { kind?: string; toolName?: string; output?: unknown } }).result;
-        if (result?.kind === "tool-result" && result.toolName === "run_pi_task") {
-          const out = result.output as RunPiTaskOutput;
+        if (result?.kind === "tool-result" && result.toolName === "run_coding_task") {
+          const out = result.output as RunCodingTaskOutput;
           lastOutput = out;
           if (out?.sessionId) setTaskSession(task.id, out.sessionId);
           for (const a of out?.artifacts ?? []) addArtifact(task.id, a);
           for (const line of out?.logLines ?? []) {
-            appendTaskEvent(task.id, { type: "pi.log", payload: { message: line } });
+            appendTaskEvent(task.id, { type: "runner.log", payload: { message: line } });
           }
         }
       } else if (ev.type === "message.completed") {
@@ -109,7 +109,7 @@ async function consume(
   } catch (err) {
     if (!started && allowFallback) {
       appendTaskEvent(task.id, {
-        type: "pi.log",
+        type: "runner.log",
         payload: { message: `eve runtime unreachable — falling back to the local simulator` },
       });
       await consume(new EveSimulatorSession(), input, task, commentId, false);

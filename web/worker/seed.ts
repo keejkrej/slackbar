@@ -1,4 +1,4 @@
-// Seed the slackbar database with people, the pi agent, groups, and a couple of
+// Seed the slackbar database with people, the eve agent, groups, and a couple of
 // example posts. Idempotent: wipes existing rows and re-inserts. `npm run seed`.
 import { randomUUID } from "node:crypto";
 import { db } from "../lib/db";
@@ -25,15 +25,15 @@ for (const t of TABLES) d.prepare(`DELETE FROM ${t}`).run();
 
 // ── users ────────────────────────────────────────────────────────────────────
 const users = [
-  { handle: "you", name: "You", kind: "human", avatar: "🦊", title: "Engineer", bio: "That's you. Tag @pi to get work done." },
+  { handle: "you", name: "You", kind: "human", avatar: "🦊", title: "Engineer", bio: "That's you. Tag @eve to get work done." },
   { handle: "maya", name: "Maya Chen", kind: "human", avatar: "👩🏻‍💼", title: "Product Manager", bio: "Keeping checkout shipping smoothly." },
   { handle: "devon", name: "Devon Park", kind: "human", avatar: "🧑🏽‍🎨", title: "Designer", bio: "Pixels, flows, and the occasional bug report." },
-  { handle: "sam", name: "Sam Rivera", kind: "human", avatar: "🧑🏻‍💻", title: "Staff Engineer", bio: "Reviews everything pi ships." },
+  { handle: "sam", name: "Sam Rivera", kind: "human", avatar: "🧑🏻‍💻", title: "Staff Engineer", bio: "Reviews everything eve ships." },
   {
-    handle: "pi",
-    name: "pi",
+    handle: "eve",
+    name: "eve",
     kind: "agent",
-    avatar: "π",
+    avatar: "🤖",
     title: "Coding agent",
     bio: "Autonomous coding colleague. @-mention me with a bug, a GitHub issue, a screenshot, or text — I work async and reply with a diff + screenshot.",
   },
@@ -61,19 +61,19 @@ for (const g of groups) {
   insGroup.run(gid, g.name, g.slug, g.description);
 }
 
-// ── example posts (no @pi mentions, so the feed starts clean) ─────────────────
+// ── example posts (no @eve mentions, so the feed starts clean) ────────────────
 const insPost = d.prepare("INSERT INTO posts (id, group_id, author_id, body, created_at) VALUES (?, ?, ?, ?, ?)");
 const posts = [
   {
     author: "maya",
     group: "engineering",
-    body: "🛒 Heads up: the **checkout total is coming out wrong** in `sandbox-repo`. Steps: add a couple of items to the cart and the total throws / shows `NaN`. Could someone take a look?\n\nYou can hand this to @pi — just reply tagging it with the repro.",
+    body: "🛒 Heads up: the **checkout total is coming out wrong** in `sandbox-repo`. Steps: add a couple of items to the cart and the total throws / shows `NaN`. Could someone take a look?\n\nYou can hand this to @eve — just reply tagging it with the repro.",
     ago: 1000 * 60 * 26,
   },
   {
     author: "sam",
     group: "engineering",
-    body: "Reminder: anything **@pi** ships shows up in the thread as a diff + screenshot. Skim it like a PR before you merge. 👀",
+    body: "Reminder: anything **@eve** ships shows up in the thread as a diff + screenshot. Skim it like a PR before you merge. 👀",
     ago: 1000 * 60 * 60 * 3,
   },
   {
@@ -88,4 +88,4 @@ for (const p of posts) {
 }
 
 console.log(`Seeded ${users.length} users, ${groups.length} groups, ${posts.length} posts.`);
-console.log("Open http://localhost:3000 and reply to Maya's post with: @pi fix the cart total bug in sandbox-repo");
+console.log("Open http://localhost:3000 and reply to Maya's post with: @eve fix the cart total bug in sandbox-repo");

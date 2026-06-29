@@ -12,15 +12,15 @@ function labelFor(ev: TaskEventView): string | null {
   const p = (ev.payload ?? {}) as Record<string, unknown>;
   switch (ev.type) {
     case "session.started":
-      return "pi picked up the task";
+      return "eve picked up the task";
     case "reasoning.completed":
       return `💭 ${String(p.reasoning ?? "").slice(0, 120)}`;
     case "actions.requested":
-      return "→ called run_pi_task";
-    case "pi.log":
+      return "→ called run_coding_task";
+    case "runner.log":
       return `· ${String(p.message ?? "")}`;
     case "action.result":
-      return "✓ pi returned results";
+      return "✓ eve returned results";
     case "message.completed":
       return "✎ wrote summary";
     case "turn.failed":

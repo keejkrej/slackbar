@@ -44,7 +44,7 @@ export default async function TasksPage() {
 
       {tasks.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center text-[var(--muted-foreground)]">
-          No tasks yet — tag <span className="text-[var(--primary)]">@pi</span> on a post.
+          No tasks yet — tag <span className="text-[var(--primary)]">@eve</span> on a post.
         </div>
       ) : (
         tasks.map((t) => {

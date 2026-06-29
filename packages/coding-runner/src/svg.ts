@@ -1,4 +1,4 @@
-// pi never emits images, so slackbar synthesizes the "result screenshot" from
+// eve never emits images, so slackbar synthesizes the "result screenshot" from
 // the work it produced: a polished SVG card showing changed files and a diff
 // snippet. Pure string output — zero native deps, renders anywhere an <img> does.
 import { writeFileSync } from "node:fs";
@@ -73,7 +73,7 @@ export function renderResultScreenshot(opts: ResultScreenshotOpts): Artifact {
   parts.push(`<circle cx="46" cy="26" r="6" fill="#ffbd2e"/>`);
   parts.push(`<circle cx="66" cy="26" r="6" fill="#27c93f"/>`);
   parts.push(
-    `<text x="${W / 2}" y="31" text-anchor="middle" fill="${C.muted}" font-size="13">pi · slackbar result</text>`,
+    `<text x="${W / 2}" y="31" text-anchor="middle" fill="${C.muted}" font-size="13">eve · slackbar result</text>`,
   );
   parts.push(`<line x1="0" y1="48" x2="${W}" y2="48" stroke="${C.border}"/>`);
 

@@ -53,15 +53,15 @@ export function applyStubFix(workDir: string, prompt: string): StubFixResult {
   // Fallback for arbitrary repos: leave a small, honest trace so the diff is real.
   const note = resolve(workDir, "SLACKBAR_NOTES.md");
   const stamp = `\n## Requested change\n\n> ${prompt.slice(0, 200).replace(/\n/g, " ")}\n\n` +
-    "Triaged by **pi** (simulated run). Connect provider keys to let pi make the real code change.\n";
+    "Triaged by **eve** (simulated run). Connect provider keys to let eve make the real code change.\n";
   if (existsSync(note)) appendFileSync(note, stamp, "utf8");
   else writeFileSync(note, `# Notes${stamp}`, "utf8");
   return {
     title: "Triaged request",
     summary:
-      "Ran in **simulated mode** (no provider keys detected), so pi recorded the request " +
+      "Ran in **simulated mode** (no provider keys detected), so eve recorded the request " +
       "instead of changing code. Set `ANTHROPIC_API_KEY` / `AI_GATEWAY_API_KEY` and switch to " +
-      "LIVE mode to have pi implement the fix for real.",
+      "LIVE mode to have eve implement the fix for real.",
     ok: true,
   };
 }

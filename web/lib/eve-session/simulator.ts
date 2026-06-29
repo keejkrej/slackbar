@@ -1,10 +1,10 @@
 // EveSimulatorSession — a faithful, in-process emulation of an eve session that
-// emits exactly eve's NDJSON stream vocabulary while driving the pi-connector
+// emits exactly eve's NDJSON stream vocabulary while driving the coding runner
 // directly. This is what powers DEMO mode (zero setup, no model keys), and it is
 // honest precisely because a single consumer (the worker) parses its events the
 // same way it parses the real-eve proxy stream.
 import { randomUUID } from "node:crypto";
-import { runPiTask } from "@slackbar/pi-connector";
+import { runCodingTask } from "@slackbar/coding-runner";
 import type { EveRunInput, EveSession, EveStreamEvent, TaskMode } from "@slackbar/shared";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -21,7 +21,7 @@ export class EveSimulatorSession implements EveSession {
 
     yield {
       type: "session.started",
-      data: { runtime: { agentId: "pi", agentName: "pi", modelId: "pi-simulated" } },
+      data: { runtime: { agentId: "eve", agentName: "eve", modelId: "eve-simulated" } },
     };
     await sleep(120);
     yield { type: "turn.started", data: { sequence: next(), turnId } };
@@ -32,7 +32,7 @@ export class EveSimulatorSession implements EveSession {
     yield {
       type: "reasoning.completed",
       data: {
-        reasoning: `Reviewing the request and the repository at ${context.repo}. I'll hand the change to pi.`,
+        reasoning: `Reviewing the request and the repository at ${context.repo}. I'll make the change now.`,
         sequence: next(),
         stepIndex: 0,
         turnId,
@@ -43,7 +43,7 @@ export class EveSimulatorSession implements EveSession {
     yield {
       type: "actions.requested",
       data: {
-        actions: [{ kind: "tool-call", callId, toolName: "run_pi_task", input: { prompt: context.prompt } }],
+        actions: [{ kind: "tool-call", callId, toolName: "run_coding_task", input: { prompt: context.prompt } }],
         sequence: next(),
         stepIndex: 0,
         turnId,
@@ -51,7 +51,7 @@ export class EveSimulatorSession implements EveSession {
     };
 
     try {
-      const out = await runPiTask({
+      const out = await runCodingTask({
         taskId: input.taskId,
         prompt: context.prompt,
         repo: context.repo,
@@ -64,7 +64,7 @@ export class EveSimulatorSession implements EveSession {
       yield {
         type: "action.result",
         data: {
-          result: { kind: "tool-result", callId, toolName: "run_pi_task", output: out },
+          result: { kind: "tool-result", callId, toolName: "run_coding_task", output: out },
           status: "completed",
           sequence: next(),
           stepIndex: 0,

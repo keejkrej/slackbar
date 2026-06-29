@@ -1,4 +1,4 @@
-// Core domain types shared across the web app, the worker, the pi-connector and
+// Core domain types shared across the web app, the worker, the coding runner and
 // the eve agent tool.
 
 export type UserKind = "human" | "agent";
@@ -56,18 +56,18 @@ export interface Artifact {
   changedFiles?: ChangedFile[];
 }
 
-// ── pi-connector contract ────────────────────────────────────────────────────
-export interface RunPiTaskInput {
+// ── coding-runner contract ───────────────────────────────────────────────────
+export interface RunCodingTaskInput {
   taskId: string;
-  /** The instruction for pi (the human's post/comment, @-mention stripped, plus context). */
+  /** The instruction for eve (the human's post/comment, @-mention stripped, plus context). */
   prompt: string;
-  /** Repo path pi should work in. A per-task working copy is made automatically. */
+  /** Repo path eve should work in. A per-task working copy is made automatically. */
   repo: string;
-  /** Absolute paths to image/file attachments to pass to pi via `@file`. */
+  /** Absolute paths to image/file attachments to pass along via `@file`. */
   attachments?: string[];
   /** Extra context text (e.g. a GitHub issue body) written to a `@context.md` file. */
   contextText?: string;
-  /** Restrict pi's tools (defaults to the full coding toolset). */
+  /** Restrict the toolset (defaults to the full coding toolset). */
   tools?: string[];
   /** Override the model (e.g. "anthropic/claude-sonnet-4.6"). */
   model?: string;
@@ -75,14 +75,14 @@ export interface RunPiTaskInput {
   forceStub?: boolean;
 }
 
-export interface RunPiTaskOutput {
-  /** Human-facing markdown summary of what pi did. */
+export interface RunCodingTaskOutput {
+  /** Human-facing markdown summary of what eve did. */
   summary: string;
-  /** Unified git diff of pi's changes (may be empty). */
+  /** Unified git diff of eve's changes (may be empty). */
   diff: string;
   changedFiles: ChangedFile[];
   artifacts: Artifact[];
-  /** pi's underlying session id (or a synthetic one for stub runs). */
+  /** The underlying session id (or a synthetic one for simulated runs). */
   sessionId: string;
   mode: "real" | "stub";
   /** Short progress/log lines surfaced in the task timeline. */
@@ -105,10 +105,10 @@ export interface TaskContext {
 export interface EveRunInput {
   /** The natural-language message handed to the agent. */
   message: string;
-  /** Structured context the simulator uses to drive pi directly. */
+  /** Structured context the simulator uses to drive the coding runner directly. */
   context: TaskContext;
   taskId: string;
-  /** Force stub pi execution (demo/tests). */
+  /** Force stub/simulated execution (demo/tests). */
   forceStub?: boolean;
 }
 

@@ -47,9 +47,9 @@ export function Shell({
                   ? "bg-[var(--success)]/15 text-[var(--success)]"
                   : "bg-[var(--primary)]/10 text-[var(--primary)]",
               )}
-              title={mode === "live" ? "Running real eve + pi" : "Simulated eve + pi (no keys needed)"}
+              title={mode === "live" ? "Running real eve" : "Simulated eve (no keys needed)"}
             >
-              {mode === "live" ? "● LIVE — eve + pi" : "● DEMO — simulated"}
+              {mode === "live" ? "● LIVE — eve" : "● DEMO — simulated"}
             </span>
             <UserSwitcher me={me} humans={humans} />
           </div>
@@ -119,10 +119,10 @@ export function Shell({
               <h2 className="mb-2 font-semibold">How it works</h2>
               <ol className="list-decimal space-y-1.5 pl-4 text-[var(--muted-foreground)]">
                 <li>
-                  Post and <span className="font-medium text-[var(--primary)]">@pi</span> with a bug, an issue, a
+                  Post and <span className="font-medium text-[var(--primary)]">@eve</span> with a bug, an issue, a
                   screenshot, or text.
                 </li>
-                <li>pi works async on the repo via Vercel eve.</li>
+                <li>eve works async on the repo via Vercel eve.</li>
                 <li>It replies in-thread with a summary, a diff, and a screenshot.</li>
               </ol>
             </div>

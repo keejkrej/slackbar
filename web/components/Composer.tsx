@@ -8,8 +8,8 @@ import { cn } from "@/lib/format";
 import { Avatar } from "./Avatar";
 
 const EXAMPLES = [
-  "@pi the cart total comes out wrong when items are in the cart — can you investigate sandbox-repo and fix it?",
-  "@pi fix the off-by-one bug in cartTotal() in sandbox-repo and run the tests",
+  "@eve the cart total comes out wrong when items are in the cart — can you investigate sandbox-repo and fix it?",
+  "@eve fix the off-by-one bug in cartTotal() in sandbox-repo and run the tests",
 ];
 
 export function Composer({
@@ -113,7 +113,7 @@ export function Composer({
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit();
             }}
             rows={3}
-            placeholder="Share an update, or @mention pi to get coding work done…"
+            placeholder="Share an update, or @mention eve to get coding work done…"
             className="w-full resize-none rounded-lg bg-transparent px-1 py-1 text-[15px] outline-none placeholder:text-[var(--muted-foreground)]"
           />
 

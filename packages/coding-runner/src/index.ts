@@ -1,37 +1,38 @@
-// pi-connector — the bridge from slackbar to the pi coding agent.
+// coding-runner — eve's hands: the engine that turns an @eve task into a real
+// code change.
 //
-// runPiTask() prepares a per-task working copy of the target repo, then either
-// spawns the real pi CLI (when provider keys are present) or applies a
-// deterministic simulated fix (DEMO/stub). Either way it computes a real git
-// diff and synthesizes a result screenshot, returning a uniform RunPiTaskOutput.
-import { shouldStubPi } from "@slackbar/shared";
-import type { RunPiTaskInput, RunPiTaskOutput } from "@slackbar/shared";
+// runCodingTask() prepares a per-task working copy of the target repo, then
+// either shells out to an external coding CLI (when one is configured) or applies
+// a deterministic simulated fix (DEMO/stub). Either way it computes a real git
+// diff and synthesizes a result screenshot, returning a uniform RunCodingTaskOutput.
+import { shouldSimulate } from "@slackbar/shared";
+import type { RunCodingTaskInput, RunCodingTaskOutput } from "@slackbar/shared";
 import { diffSnapshots, prepareWorkRepo, snapshotTree } from "./tree";
 import { applyStubFix } from "./patches";
-import { PiUnavailableError, runPiCli } from "./real";
+import { CodingCliUnavailableError, runCodingCli } from "./real";
 import { diffArtifact, renderResultScreenshot } from "./svg";
 
-export { parsePiNdjson, toolEventLogLines } from "./parse";
-export type { PiParseResult } from "./parse";
+export { parseCliNdjson, toolEventLogLines } from "./parse";
+export type { CliParseResult } from "./parse";
 
 function titleFromPrompt(prompt: string): string {
   const firstLine = prompt.split("\n").find((l) => l.trim().length > 0) ?? "Task";
   return firstLine.replace(/^@\w+\s*/, "").trim().slice(0, 76) || "Task";
 }
 
-export async function runPiTask(input: RunPiTaskInput): Promise<RunPiTaskOutput> {
+export async function runCodingTask(input: RunCodingTaskInput): Promise<RunCodingTaskOutput> {
   const workDir = prepareWorkRepo(input.repo, input.taskId);
   const before = snapshotTree(workDir);
   const logLines: string[] = [];
-  let mode: "real" | "stub" = input.forceStub || shouldStubPi() ? "stub" : "real";
+  let mode: "real" | "stub" = input.forceStub || shouldSimulate() ? "stub" : "real";
   let summary = "";
   let title = titleFromPrompt(input.prompt);
   let ok = true;
 
   if (mode === "real") {
     try {
-      logLines.push("starting pi (--mode json) in working copy");
-      const r = await runPiCli({
+      logLines.push("starting coding CLI (--mode json) in working copy");
+      const r = await runCodingCli({
         workDir,
         prompt: input.prompt,
         attachments: input.attachments,
@@ -42,17 +43,17 @@ export async function runPiTask(input: RunPiTaskInput): Promise<RunPiTaskOutput>
       logLines.push(...r.logLines);
       if (r.errored) {
         ok = false;
-        summary = `pi ran but reported an error:\n\n${r.errorMessage ?? "unknown error"}`;
+        summary = `eve ran but reported an error:\n\n${r.errorMessage ?? "unknown error"}`;
       } else {
-        summary = r.text || "pi completed without a textual summary.";
+        summary = r.text || "eve completed without a textual summary.";
       }
     } catch (err) {
-      // Smart-auto fallback: if the real CLI isn't runnable, simulate instead of failing.
+      // Smart-auto fallback: if the external CLI isn't runnable, simulate instead of failing.
       mode = "stub";
       logLines.push(
-        err instanceof PiUnavailableError
-          ? "pi CLI unavailable — falling back to simulated run"
-          : `pi failed to launch (${(err as Error).message}) — simulating`,
+        err instanceof CodingCliUnavailableError
+          ? "coding CLI unavailable — falling back to simulated run"
+          : `coding CLI failed to launch (${(err as Error).message}) — simulating`,
       );
     }
   }
@@ -86,7 +87,7 @@ export async function runPiTask(input: RunPiTaskInput): Promise<RunPiTaskOutput>
     diff,
     changedFiles,
     artifacts,
-    sessionId: `pi_${input.taskId}`,
+    sessionId: `run_${input.taskId}`,
     mode,
     logLines,
   };

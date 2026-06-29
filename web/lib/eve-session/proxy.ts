@@ -1,7 +1,7 @@
 // EveProxySession — drives a real eve runtime over its documented HTTP API
 // (POST /eve/v1/session → x-eve-session-id header; GET /eve/v1/session/:id/stream
-// → NDJSON). Used in LIVE mode. The eve agent's run_pi_task tool does the actual
-// coding; this just relays eve's stream events through the common seam.
+// → NDJSON). Used in LIVE mode. The eve agent's run_coding_task tool does the
+// actual coding; this just relays eve's stream events through the common seam.
 import { EVE_SESSION_ID_HEADER, eveAgentUrl } from "@slackbar/shared";
 import type { EveRunInput, EveSession, EveStreamEvent, TaskMode } from "@slackbar/shared";
 

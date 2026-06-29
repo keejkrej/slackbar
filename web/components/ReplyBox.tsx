@@ -38,7 +38,7 @@ export function ReplyBox({ postId, me }: { postId: string; me: User }) {
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit();
         }}
         rows={2}
-        placeholder="Reply… (or @pi to hand off a follow-up task)"
+        placeholder="Reply… (or @eve to hand off a follow-up task)"
         className="flex-1 resize-none bg-transparent text-[15px] outline-none placeholder:text-[var(--muted-foreground)]"
       />
       <button
