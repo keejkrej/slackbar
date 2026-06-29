@@ -1,0 +1,9 @@
+{
+  "name": "sandbox-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny demo project for slackbar's pi agent to work on. Ships with a planted bug.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

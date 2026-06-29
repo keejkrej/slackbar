@@ -1,0 +1,21 @@
+node_modules
+.env
+.env.local
+.env*.local
+
+# build output
+web/.next
+web/.eve
+web/.output
+web/.nitro
+web/.workflow-data
+dist
+*.tsbuildinfo
+
+# slackbar runtime data (sqlite, uploads, artifacts, per-task work copies)
+.data
+web/.data
+
+# misc
+.DS_Store
+*.log

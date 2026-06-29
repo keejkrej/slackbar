@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "slackbar-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--workspace", "web", "run", "dev"],
+      "port": 3000,
+      "autoPort": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "slackbar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Facebook-Workplace-style feed where you @-mention AI coding agents (pi) as async colleagues. Orchestrated on Vercel eve.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "worker": "npm --workspace web run worker",
+    "web": "npm --workspace web run dev",
+    "seed": "npm --workspace web run seed",
+    "reset": "npm --workspace web run reset",
+    "build": "npm --workspace web run build",
+    "start": "npm --workspace web run start",
+    "typecheck": "npm --workspace @slackbar/shared run typecheck && npm --workspace @slackbar/pi-connector run typecheck && npm --workspace web run typecheck",
+    "test": "npm --workspace @slackbar/pi-connector run test"
+  }
+}
